@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Motion — The Midjourney of Character Animation</title>
+  <meta name="description" content="Generate character animations from text prompts. Type what you want, get motion capture animation. Export to GLTF for Blender, Unreal, Roblox." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="nav-logo">
+      <span class="logo-icon">◈</span> AI Motion
+    </a>
+    <div class="nav-links">
+      <a href="#generator" class="nav-link">Generator</a>
+      <a href="#pricing" class="nav-link">Pricing</a>
+      <a href="#api" class="nav-link">API</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <canvas id="particle-canvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-badge">✨ Text → Animation in seconds</div>
+      <h1 class="hero-title">
+        The <span class="gradient-text">Midjourney</span> of<br/>Character Animation
+      </h1>
+      <p class="hero-subtitle">
+        Type a description, get production-ready motion capture animation.<br/>
+        No rigging. No keyframing. Just words.
+      </p>
+      <a href="#generator" class="hero-cta">
+        <span class="btn-icon">⚡</span> Start Generating
+      </a>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-number">70+</span><span class="stat-label">Motions</span></div>
+        <div class="stat"><span class="stat-number">GLTF</span><span class="stat-label">Export</span></div>
+        <div class="stat"><span class="stat-number">∞</span><span class="stat-label">Combinations</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GENERATOR -->
+  <section class="generator-section" id="generator">
+    <div class="section-container">
+      <h2 class="section-title">Describe Your Animation</h2>
+      <p class="section-subtitle">Use natural language. Chain motions with "then", "and", "followed by".</p>
+
+      <div class="prompt-box">
+        <textarea id="prompt-input" class="prompt-input" rows="2"
+          placeholder='Try: "A ninja jumping over a table then rolling"'></textarea>
+        <button id="generate-btn" class="generate-btn">
+          <span class="btn-icon">⚡</span> Generate Animation
+        </button>
+      </div>
+
+      <div class="examples">
+        <span class="examples-label">Try:</span>
+        <button class="example-chip">walking then jumping</button>
+        <button class="example-chip">punch and kick combo</button>
+        <button class="example-chip">ninja run then backflip</button>
+        <button class="example-chip">dance then wave and cheer</button>
+        <button class="example-chip">sword slash then roll forward</button>
+        <button class="example-chip">sprint then jump then roll</button>
+      </div>
+
+      <!-- 3D VIEWER -->
+      <div class="viewer-wrapper">
+        <div id="viewer-container" class="viewer-container"></div>
+        <div class="viewer-controls">
+          <button id="restart-btn" class="ctrl-btn" title="Restart">↺</button>
+          <div class="speed-control">
+            <label for="speed-slider">Speed</label>
+            <input type="range" id="speed-slider" min="0.1" max="3" step="0.1" value="1" />
+            <span id="speed-value">1.0x</span>
+          </div>
+          <button id="skeleton-toggle" class="ctrl-btn" title="Toggle Skeleton">☠</button>
+          <button id="reset-cam" class="ctrl-btn" title="Reset Camera">◎</button>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="results-panel" class="results-panel" style="display:none;"></div>
+
+      <!-- EXPORT -->
+      <div id="export-panel" class="export-panel" style="display:none;">
+        <h3>Export Animation</h3>
+        <div class="export-buttons">
+          <button id="export-glb" class="export-btn glb">
+            <span class="export-icon">📦</span>
+            <span>Download .GLB</span>
+            <span class="export-desc">Binary, smallest file</span>
+          </button>
+          <button id="export-gltf" class="export-btn gltf">
+            <span class="export-icon">📄</span>
+            <span>Download .GLTF</span>
+            <span class="export-desc">JSON, human-readable</span>
+          </button>
+        </div>
+        <p class="export-note">Compatible with Blender · Unreal Engine · Roblox · Unity · Three.js</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section" id="pricing">
+    <div class="section-container">
+      <h2 class="section-title">Simple Pricing</h2>
+      <p class="section-subtitle">Start free. Upgrade when you need exports.</p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-tier">Free</div>
+          <div class="price-amount">$0<span>/mo</span></div>
+          <ul class="price-features">
+            <li>✓ Unlimited text-to-motion</li>
+            <li>✓ 3D preview & playback</li>
+            <li>✓ Motion blending</li>
+            <li class="disabled">✗ GLTF/GLB export</li>
+            <li class="disabled">✗ API access</li>
+          </ul>
+          <button class="price-btn free">Get Started</button>
+        </div>
+        <div class="price-card featured">
+          <div class="price-badge">Most Popular</div>
+          <div class="price-tier">Pro</div>
+          <div class="price-amount">$10<span>/mo</span></div>
+          <ul class="price-features">
+            <li>✓ Everything in Free</li>
+            <li>✓ Unlimited GLTF/GLB exports</li>
+            <li>✓ Priority motion matching</li>
+            <li>✓ Custom motion blending</li>
+            <li>✓ API access (1K req/mo)</li>
+          </ul>
+          <button class="price-btn pro">Subscribe</button>
+        </div>
+        <div class="price-card">
+          <div class="price-tier">Enterprise</div>
+          <div class="price-amount">Custom</div>
+          <ul class="price-features">
+            <li>✓ Everything in Pro</li>
+            <li>✓ Unlimited API access</li>
+            <li>✓ Custom motion library</li>
+            <li>✓ FBX export</li>
+            <li>✓ Dedicated support</li>
+          </ul>
+          <button class="price-btn enterprise">Contact Us</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="api-section" id="api">
+    <div class="section-container">
+      <h2 class="section-title">API for Game Devs</h2>
+      <p class="section-subtitle">Integrate text-to-motion directly into your pipeline.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span> api-example.js</div>
+        <pre><code><span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.aimotion.dev/v1/generate'</span>, {
+  method: <span class="str">'POST'</span>,
+  headers: { <span class="str">'Authorization'</span>: <span class="str">'Bearer YOUR_API_KEY'</span> },
+  body: JSON.<span class="fn">stringify</span>({
+    prompt: <span class="str">"ninja jumping then rolling"</span>,
+    format: <span class="str">"glb"</span>,
+    blend_duration: <span class="num">0.3</span>
+  })
+});
+
+<span class="kw">const</span> animation = <span class="kw">await</span> response.<span class="fn">blob</span>();</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-logo"><span class="logo-icon">◈</span> AI Motion</div>
+      <p>The Midjourney of Character Animation</p>
+      <div class="footer-links">
+        <a href="#">GitHub</a>
+        <a href="#">Twitter</a>
+        <a href="#">Discord</a>
+        <a href="#">Docs</a>
+      </div>
+      <p class="footer-copy">© 2026 AI Motion. Built with Three.js & CMU MoCap.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

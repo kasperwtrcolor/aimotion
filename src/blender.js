@@ -15,11 +15,12 @@ export class MotionBlender {
         this.totalDuration = 0;
     }
 
-    loadMotionSequence(motions) {
+    loadMotionSequence(motions, retargeter = null) {
         this.clear();
         this.totalDuration = 0;
         for (const motion of motions) {
-            const clip = generateMotionClip(motion.id, motion.duration || 2.0, 30);
+            let clip = generateMotionClip(motion.id, motion.duration || 2.0, 30);
+            if (retargeter) clip = retargeter.retargetClip(clip);
             const action = this.mixer.clipAction(clip);
             action.setLoop(THREE.LoopOnce);
             action.clampWhenFinished = true;

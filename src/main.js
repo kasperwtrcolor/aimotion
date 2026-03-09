@@ -2,17 +2,20 @@ import { Viewer } from './viewer.js';
 import { MotionBlender } from './blender.js';
 import { searchCompoundPrompt, getAllMotions, getCategories, getMotionsByCategory } from './motionDB.js';
 import { exportToGLTF, exportToGLTFJson } from './exporter.js';
+import { ModelUploader } from './modelUploader.js';
 
-let viewer, blender;
+let viewer, blender, modelUploader;
 let currentSequence = [];
 
 function init() {
   const viewerContainer = document.getElementById('viewer-container');
   viewer = new Viewer(viewerContainer);
   blender = new MotionBlender(viewer.mixer);
+  modelUploader = new ModelUploader(viewer);
 
   setupEventListeners();
   setupExamples();
+  setupModelUpload();
   animateParticles();
 }
 
@@ -57,6 +60,57 @@ function setupEventListeners() {
       if (target) target.scrollIntoView({ behavior: 'smooth' });
     });
   });
+}
+
+function setupModelUpload() {
+  const uploadArea = document.getElementById('model-upload-area');
+  const fileInput = document.getElementById('model-file-input');
+  const uploadStatus = document.getElementById('upload-status');
+  const removeBtn = document.getElementById('remove-model');
+  if (!uploadArea) return;
+
+  uploadArea.addEventListener('click', () => fileInput.click());
+  uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+  uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault(); uploadArea.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handleModelUpload(file);
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) handleModelUpload(e.target.files[0]);
+  });
+  removeBtn.addEventListener('click', () => {
+    modelUploader.removeUserModel();
+    blender = new MotionBlender(viewer.mixer);
+    uploadStatus.style.display = 'none';
+    uploadArea.style.display = 'flex';
+  });
+}
+
+async function handleModelUpload(file) {
+  const uploadArea = document.getElementById('model-upload-area');
+  const uploadStatus = document.getElementById('upload-status');
+  const statusContent = document.getElementById('upload-status-content');
+
+  uploadArea.innerHTML = '<span class="btn-spinner"></span> Loading model...';
+  try {
+    const result = await modelUploader.loadFromFile(file);
+    const stats = modelUploader.getMappingStats();
+    blender = new MotionBlender(viewer.userMixer || viewer.mixer);
+    uploadArea.style.display = 'none';
+    uploadStatus.style.display = 'block';
+    statusContent.innerHTML = `
+      <strong>✅ ${file.name}</strong> loaded<br/>
+      <span class="upload-stat">🦴 ${stats.mapped}/${stats.total} bones mapped (${stats.percentage}%)</span><br/>
+      <span class="upload-stat">🎯 ${stats.exact} exact · ${stats.alias} alias · ${stats.fuzzy} fuzzy</span>
+    `;
+  } catch (err) {
+    uploadArea.innerHTML = `<span class="upload-icon">❌</span><span>${err.message}</span><br/><span class="upload-hint">Click to try again</span>`;
+    setTimeout(() => {
+      uploadArea.innerHTML = '<span class="upload-icon">📂</span><span>Drop your .GLB / .GLTF model here</span><span class="upload-hint">or click to browse · Mixamo, Blender, Ready Player Me supported</span>';
+    }, 3000);
+  }
 }
 
 function setupExamples() {
@@ -123,9 +177,13 @@ async function generateAnimation() {
   html += '</div>';
 
   if (currentSequence.length > 0) {
-    const totalDuration = blender.loadMotionSequence(currentSequence);
+    // If user model loaded, use retargeted blender
+    const activeMixer = modelUploader.isModelLoaded() ? (viewer.userMixer || viewer.mixer) : viewer.mixer;
+    blender = new MotionBlender(activeMixer);
+    const totalDuration = blender.loadMotionSequence(currentSequence, modelUploader.isModelLoaded() ? modelUploader : null);
     blender.play();
-    html += `<div class="sequence-summary">Total: ${currentSequence.length} motions · ${totalDuration.toFixed(1)}s duration</div>`;
+    const modelNote = modelUploader.isModelLoaded() ? ' · 🧍 Custom model' : '';
+    html += `<div class="sequence-summary">Total: ${currentSequence.length} motions · ${totalDuration.toFixed(1)}s duration${modelNote}</div>`;
     exportPanel.style.display = 'flex';
   }
 

@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Motion — The Midjourney of Character Animation</title>
-  <meta name="description" content="Generate character animations from text prompts. Type what you want, get motion capture animation. Export to GLTF for Blender, Unreal, Roblox." />
+  <meta name="description"
+    content="Generate character animations from text prompts. Type what you want, get motion capture animation. Export to GLTF for Blender, Unreal, Roblox." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
+
 <body>
   <!-- NAV -->
   <nav class="navbar" id="navbar">
@@ -29,10 +34,10 @@
     <div class="hero-content">
       <div class="hero-badge">✨ Text → Animation in seconds</div>
       <h1 class="hero-title">
-        The <span class="gradient-text">Midjourney</span> of<br/>Character Animation
+        The <span class="gradient-text">Midjourney</span> of<br />Character Animation
       </h1>
       <p class="hero-subtitle">
-        Type a description, get production-ready motion capture animation.<br/>
+        Type a description, get production-ready motion capture animation.<br />
         No rigging. No keyframing. Just words.
       </p>
       <a href="#generator" class="hero-cta">
@@ -51,6 +56,20 @@
     <div class="section-container">
       <h2 class="section-title">Describe Your Animation</h2>
       <p class="section-subtitle">Use natural language. Chain motions with "then", "and", "followed by".</p>
+
+      <!-- MODEL UPLOAD -->
+      <div class="upload-section">
+        <div id="model-upload-area" class="model-upload-area">
+          <span class="upload-icon">📂</span>
+          <span>Drop your .GLB / .GLTF model here</span>
+          <span class="upload-hint">or click to browse · Mixamo, Blender, Ready Player Me supported</span>
+        </div>
+        <input type="file" id="model-file-input" accept=".glb,.gltf" hidden />
+        <div id="upload-status" class="upload-status" style="display:none;">
+          <div id="upload-status-content"></div>
+          <button id="remove-model" class="remove-model-btn">✕ Remove Model</button>
+        </div>
+      </div>
 
       <div class="prompt-box">
         <textarea id="prompt-input" class="prompt-input" rows="2"
@@ -161,7 +180,8 @@
       <h2 class="section-title">API for Game Devs</h2>
       <p class="section-subtitle">Integrate text-to-motion directly into your pipeline.</p>
       <div class="code-block">
-        <div class="code-header"><span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span> api-example.js</div>
+        <div class="code-header"><span class="code-dot red"></span><span class="code-dot yellow"></span><span
+            class="code-dot green"></span> api-example.js</div>
         <pre><code><span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.aimotion.dev/v1/generate'</span>, {
   method: <span class="str">'POST'</span>,
   headers: { <span class="str">'Authorization'</span>: <span class="str">'Bearer YOUR_API_KEY'</span> },
@@ -194,4 +214,5 @@
 
   <script type="module" src="/src/main.js"></script>
 </body>
+
 </html>

@@ -7,6 +7,8 @@ export class Viewer {
         this.container = container;
         this.clock = new THREE.Clock();
         this.mixer = null;
+        this.userMixer = null;
+        this.userSkeletonRoot = null;
         this.skeletonHelper = null;
         this.character = null;
         this.speed = 1.0;
@@ -167,6 +169,7 @@ export class Viewer {
         requestAnimationFrame(() => this.animate());
         const delta = this.clock.getDelta() * this.speed;
         if (this.mixer) this.mixer.update(delta);
+        if (this.userMixer) this.userMixer.update(delta);
         if (this.glowRing) this.glowRing.rotation.z += delta * 0.3;
         this.controls.update();
         this.renderer.render(this.scene, this.camera);
